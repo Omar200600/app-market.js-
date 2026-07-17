@@ -3,126 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>المساعد الذكي</title>
+    <title>المساعد الذكي الاحترافي</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        body {
-            background-color: #f0f2f5;
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-        }
-        /* الجزء العلوي - الهيدر */
-        .chat-header {
-            background: linear-gradient(135deg, #1e3c72, #2a5298);
-            color: white;
-            padding: 15px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        .bot-avatar {
-            width: 45px;
-            height: 45px;
-            background-color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-        }
-        .status-info h2 {
-            font-size: 16px;
-            margin-bottom: 2px;
-        }
-        .status-dot {
-            display: inline-block;
-            width: 8px;
-            height: 8px;
-            background-color: #2ec4b6;
-            border-radius: 50%;
-            margin-left: 5px;
-        }
-        .status-text {
-            font-size: 12px;
-            color: #e0e0e0;
-        }
-        /* صندوق المحادثة */
-        .chat-container {
-            flex: 1;
-            padding: 15px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .message {
-            max-width: 80%;
-            padding: 12px 16px;
-            border-radius: 15px;
-            font-size: 14px;
-            line-height: 1.5;
-            word-wrap: break-word;
-        }
-        .message.bot {
-            background-color: white;
-            align-self: flex-start;
-            border-bottom-right-radius: 2px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-            color: #333;
-        }
-        .message.user {
-            background-color: #2a5298;
-            color: white;
-            align-self: flex-end;
-            border-bottom-left-radius: 2px;
-        }
-        /* منطقة الإدخال السفلى */
-        .input-area {
-            background-color: white;
-            padding: 12px;
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            border-top: 1px solid #e0e0e0;
-        }
-        .input-area input {
-            flex: 1;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 25px;
-            outline: none;
-            font-size: 14px;
-            transition: border 0.2s;
-        }
-        .input-area input:focus {
-            border-color: #2a5298;
-        }
-        .input-area button {
-            background-color: #2a5298;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 25px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: bold;
-            transition: background 0.2s;
-        }
-        .input-area button:hover {
-            background-color: #1e3c72;
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f0f2f5; display: flex; flex-direction: column; height: 100vh; }
+        .chat-header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 15px; display: flex; align-items: center; gap: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .bot-avatar { width: 45px; height: 45px; background-color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+        .status-info h2 { font-size: 16px; margin-bottom: 2px; }
+        .status-dot { display: inline-block; width: 8px; height: 8px; background-color: #2ec4b6; border-radius: 50%; margin-left: 5px; }
+        .status-text { font-size: 12px; color: #e0e0e0; }
+        .chat-container { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .message { max-width: 85%; padding: 12px 16px; border-radius: 15px; font-size: 14px; line-height: 1.5; word-wrap: break-word; }
+        .message.bot { background-color: white; align-self: flex-start; border-bottom-right-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); color: #333; }
+        .message.user { background-color: #2a5298; color: white; align-self: flex-end; border-bottom-left-radius: 2px; }
+        
+        /* منطقة الفاتورة والسلة */
+        .cart-badge { background-color: #ff9f43; color: white; padding: 2px 8px; border-radius: 10px; font-size: 11px; margin-right: auto; }
+        
+        /* منطقة الإدخال السفلى المحدثة */
+        .input-area { background-color: white; padding: 12px; display: flex; gap: 8px; align-items: center; border-top: 1px solid #e0e0e0; }
+        .input-area input { flex: 1; padding: 12px 20px; border: 1px solid #ccc; border-radius: 25px; outline: none; font-size: 14px; }
+        .input-area input:focus { border-color: #2a5298; }
+        
+        /* أزرار الإدخال الدائرية المريحة للهاتف */
+        .icon-btn { width: 45px; height: 45px; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: background 0.2s; }
+        .voice-btn { background-color: #f1f3f4; color: #5f6368; }
+        .voice-btn.recording { background-color: #ea4335; color: white; animation: pulse 1.5s infinite; }
+        .send-btn { background-color: #2a5298; color: white; width: auto; padding: 0 20px; border-radius: 25px; font-weight: bold; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
         }
     </style>
 </head>
 <body>
 
-    <!-- الجزء العلوي للبرنامج -->
     <div class="chat-header">
         <div class="bot-avatar">🤖</div>
         <div class="status-info">
@@ -132,24 +49,69 @@
                 <span class="status-text">متصل الآن</span>
             </div>
         </div>
+        <div class="cart-badge" id="cartSummary">السلة: 0 ريال</div>
     </div>
 
-    <!-- صندوق عرض الرسائل -->
     <div class="chat-container" id="chatContainer">
         <div class="message bot" id="welcomeMessage">
-            مرحباً بك! أنا مساعدك الافتراضي الذكي، كيف يمكنني مساعدتك اليوم؟
+            مرحباً بك! أنا مساعدك الافتراضي الذكي، كيف يمكنني مساعدتك اليوم؟ يمكنك التحدث إليّ صوتياً بالضغط على المايكروفون ميكروفون 🎙️
         </div>
     </div>
 
-    <!-- منطقة الكتابة والإرسال -->
     <div class="input-area">
-        <input type="text" id="userInput" placeholder="اكتب رسالتك هنا..." onkeypress="handleKeyPress(event)">
-        <button onclick="sendMessage()">إرسال</button>
+        <!-- زر المساعد الصوتي -->
+        <button class="icon-btn voice-btn" id="voiceBtn" onclick="toggleVoiceRecognition()" title="تحدث بصوتك">🎙️</button>
+        <input type="text" id="userInput" placeholder="اكتب منتجاً أو تحدث بصوتك..." onkeypress="handleKeyPress(event)">
+        <button class="icon-btn send-btn" onclick="sendMessage()">إرسال</button>
     </div>
 
     <script>
         const chatContainer = document.getElementById('chatContainer');
         const userInput = document.getElementById('userInput');
+        const voiceBtn = document.getElementById('voiceBtn');
+        let recognition;
+        let isRecording = false;
+
+        // إعداد هندسة المساعد الصوتي (تلقائي داخل المتصفح وبدون سيرفرات)
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'ar-YE'; // دعم اللهجة واللغة العربية
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+                isRecording = true;
+                voiceBtn.classList.add('recording');
+                userInput.placeholder = "جاري الاستماع لصوتك...";
+            };
+
+            recognition.onresult = (event) => {
+                const speechToText = event.results[0][0].transcript;
+                userInput.value = speechToText;
+                sendMessage(); // إرسال النص تلقائياً للبحث بعد انتهاء الكلام
+            };
+
+            recognition.onerror = () => { stopRecording(); };
+            recognition.onend = () => { stopRecording(); };
+        } else {
+            voiceBtn.style.display = 'none'; // إخفاء الزر إذا كان المتصفح قديماً جداً
+        }
+
+        function toggleVoiceRecognition() {
+            if (!recognition) return;
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        }
+
+        function stopRecording() {
+            isRecording = false;
+            voiceBtn.classList.remove('recording');
+            userInput.placeholder = "اكتب منتجاً أو تحدث بصوتك...";
+        }
 
         function appendMessage(text, sender) {
             const msgDiv = document.createElement('div');
@@ -167,30 +129,23 @@
             chatContainer.scrollTop = chatContainer.scrollHeight;
         }
 
-        function handleKeyPress(event) {
-            if (event.key === 'Enter') {
-                sendMessage();
-            }
-        }
+        function handleKeyPress(event) { if (event.key === 'Enter') sendMessage(); }
 
         function sendMessage() {
             const text = userInput.value.trim();
             if (text === '') return;
-
             appendMessage(text, 'user');
             userInput.value = '';
-
-            // استدعاء دالة الذكاء الاصطناعي الموجودة في ملف app.js المربوط
             if (typeof getAIResponse === 'function') {
-                setTimeout(() => {
-                    getAIResponse(text);
-                }, 400);
+                setTimeout(() => { getAIResponse(text); }, 400);
             }
         }
+
+        // تحديث إجمالي السلة في الهيدر أمام الزبون
+        function updateCartUI(totalPrice) {
+            document.getElementById('cartSummary').innerText = `السلة: ${totalPrice} ريال`;
+        }
     </script>
-
-    <!-- السطر السحري والأخير: يستدعي ملف التحكم المتواجد معه في نفس المجلد -->
     <script src="app.js"></script>
-
-</body><script src="app-market.js"></script>
+</body>
 </html>
