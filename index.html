@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>المساعد الذكي الاحترافي</title>
+    <title>سوبرماركت البركة الذكي</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: #f0f2f5; display: flex; flex-direction: column; height: 100vh; }
@@ -17,15 +17,15 @@
         .message.bot { background-color: white; align-self: flex-start; border-bottom-right-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); color: #333; }
         .message.user { background-color: #2a5298; color: white; align-self: flex-end; border-bottom-left-radius: 2px; }
         
-        /* منطقة الفاتورة والسلة */
-        .cart-badge { background-color: #ff9f43; color: white; padding: 2px 8px; border-radius: 10px; font-size: 11px; margin-right: auto; }
+        /* السلة والميزانية */
+        .cart-badge { background-color: #ff9f43; color: white; padding: 4px 10px; border-radius: 10px; font-size: 12px; margin-right: auto; font-weight: bold; }
         
-        /* منطقة الإدخال السفلى المحدثة */
+        /* منطقة الإدخال */
         .input-area { background-color: white; padding: 12px; display: flex; gap: 8px; align-items: center; border-top: 1px solid #e0e0e0; }
         .input-area input { flex: 1; padding: 12px 20px; border: 1px solid #ccc; border-radius: 25px; outline: none; font-size: 14px; }
         .input-area input:focus { border-color: #2a5298; }
         
-        /* أزرار الإدخال الدائرية المريحة للهاتف */
+        /* أزرار الهاتف */
         .icon-btn { width: 45px; height: 45px; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; transition: background 0.2s; }
         .voice-btn { background-color: #f1f3f4; color: #5f6368; }
         .voice-btn.recording { background-color: #ea4335; color: white; animation: pulse 1.5s infinite; }
@@ -43,7 +43,7 @@
     <div class="chat-header">
         <div class="bot-avatar">🤖</div>
         <div class="status-info">
-            <h2 id="botName">سوبرماركت البركة الذكي</h2>
+            <h2>سوبرماركت البركة الذكي</h2>
             <div style="display: flex; align-items: center;">
                 <span class="status-dot"></span>
                 <span class="status-text">متصل الآن</span>
@@ -53,30 +53,43 @@
     </div>
 
     <div class="chat-container" id="chatContainer">
-        <div class="message bot" id="welcomeMessage">
+        <div class="message bot">
             مرحباً بك في سوبرماركت البركة! اكتب أسماء المواد الغذائية أو الطلبات التي تحتاجها لتجهيز طلبيتك وتوصيلها فوراً، أو اضغط على المايكروفون للتحدث صوتياً 🎙️
         </div>
     </div>
 
     <div class="input-area">
-        <!-- زر المساعد الصوتي -->
-        <button class="icon-btn voice-btn" id="voiceBtn" onclick="toggleVoiceRecognition()" title="تحدث بصوتك">🎙️</button>
+        <button class="icon-btn voice-btn" id="voiceBtn" onclick="toggleVoiceRecognition()">🎙️</button>
         <input type="text" id="userInput" placeholder="اكتب منتجاً أو تحدث بصوتك..." onkeypress="handleKeyPress(event)">
         <button class="icon-btn send-btn" onclick="sendMessage()">إرسال</button>
     </div>
 
     <script>
+        // --- بيانات المتجر وقاعدة البيانات المحلية ---
+        const WHATSAPP_NUMBER = "967777777777"; 
+        const businessData = {
+            name: "سوبرماركت البركة الذكي",
+            hours: "يومياً من 6 صباحاً حتى 12 منتصف الليل",
+            items: [
+                { id: 1, name: "حليب", price: 400, extraInfo: "حليب طازج صحي" },
+                { id: 2, name: "سكر", price: 800, extraInfo: "وزن 1 كيلو نقي" },
+                { id: 3, name: "أرز", price: 3500, extraInfo: "كيس وزن 5 كيلو بسمتي" },
+                { id: 4, name: "بندول", price: 500, extraInfo: "مسكن آلام سريع" }
+            ]
+        };
+
+        let userCart = [];
         const chatContainer = document.getElementById('chatContainer');
         const userInput = document.getElementById('userInput');
         const voiceBtn = document.getElementById('voiceBtn');
         let recognition;
         let isRecording = false;
 
-        // إعداد هندسة المساعد الصوتي تلقائياً
+        // --- محرك المساعد الصوتي المباشر ---
         if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             recognition = new SpeechRecognition();
-            recognition.lang = 'ar-YE'; // دعم اللهجة العربية اليمنية والمحيطة بها
+            recognition.lang = 'ar-YE';
             recognition.interimResults = false;
             recognition.maxAlternatives = 1;
 
@@ -89,7 +102,7 @@
             recognition.onresult = (event) => {
                 const speechToText = event.results[0][0].transcript;
                 userInput.value = speechToText;
-                sendMessage(); // إرسال النص تلقائياً للبحث بعد انتهاء الكلام
+                sendMessage();
             };
 
             recognition.onerror = () => { stopRecording(); };
@@ -100,11 +113,7 @@
 
         function toggleVoiceRecognition() {
             if (!recognition) return;
-            if (isRecording) {
-                recognition.stop();
-            } else {
-                recognition.start();
-            }
+            if (isRecording) { recognition.stop(); } else { recognition.start(); }
         }
 
         function stopRecording() {
@@ -113,6 +122,7 @@
             userInput.placeholder = "اكتب منتجاً أو تحدث بصوتك...";
         }
 
+        // --- إدارة واجهة الرسائل ---
         function appendMessage(text, sender) {
             const msgDiv = document.createElement('div');
             msgDiv.classList.add('message', sender);
@@ -129,29 +139,126 @@
             chatContainer.scrollTop = chatContainer.scrollHeight;
         }
 
-        function handleKeyPress(event) { 
-            if (event.key === 'Enter') sendMessage(); 
-        }
+        function handleKeyPress(event) { if (event.key === 'Enter') sendMessage(); }
 
-        // دالة الإرسال المصلحة والمباشرة لتفعيل الرد التلقائي
         function sendMessage() {
             const text = userInput.value.trim();
             if (text === '') return;
 
             appendMessage(text, 'user');
             userInput.value = '';
-
-            // استدعاء مباشر وفوري بدون شروط لتجنب الصمت
+            
+            // استدعاء دالة الذكاء الاصطناعي المباشرة في نفس الملف
             getAIResponse(text);
         }
 
-        // تحديث إجمالي السلة في الهيدر أمام الزبون
-        function updateCartUI(totalPrice) {
-            document.getElementById('cartSummary').innerText = `السلة: ${totalPrice} ريال`;
+        // --- إدارة حساب الميزانية والسلة والتعديل ---
+        function updateCartUI() {
+            let total = userCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('cartSummary').innerText = `السلة: ${total} ريال`;
+            return total;
+        }
+
+        function addToCart(itemId) {
+            const product = businessData.items.find(i => i.id === itemId);
+            if (!product) return;
+
+            const cartItem = userCart.find(i => i.id === itemId);
+            if (cartItem) { cartItem.quantity += 1; } else { userCart.push({ ...product, quantity: 1 }); }
+
+            const currentTotal = updateCartUI();
+            
+            let replyHtml = `
+                <span style="color: #2ecc71; font-weight:bold;">✅ تم إضافة (${product.name}) إلى السلة.</span><br>
+                💰 الميزانية الحالية: <strong>${currentTotal} ريال</strong><br><br>
+                <button onclick="showCartSummary()" style="background-color: #ff9f43; color:white; border:none; padding:6px 12px; border-radius:15px; cursor:pointer; font-weight:bold; font-size:12px;">🧮 استعراض وتعديل الفاتورة</button>
+            `;
+            appendHtmlMessage(replyHtml, 'bot');
+        }
+
+        function removeFromCart(itemId) {
+            const itemIndex = userCart.findIndex(i => i.id === itemId);
+            if (itemIndex > -1) { userCart.splice(itemIndex, 1); }
+            updateCartUI();
+            showCartSummary();
+        }
+
+        function showCartSummary() {
+            if (userCart.length === 0) {
+                appendMessage("سلتك فارغة حالياً.", 'bot');
+                return;
+            }
+
+            let total = updateCartUI();
+            let cartHtml = `<div style="background-color: #f8f9fa; padding: 12px; border-radius: 10px; border-right: 4px solid #ff9f43; width: 100%;">`;
+            cartHtml += `<strong>📋 ميزانية طلبك (تعديل الحجم أو الحذف):</strong><br><hr style="margin:5px 0; border:0; border-top:1px solid #ddd;">`;
+
+            userCart.forEach(item => {
+                cartHtml += `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px;">
+                        <span>• ${item.name} (${item.quantity}×) - ${item.price * item.quantity} ريال</span>
+                        <button onclick="removeFromCart(${item.id})" style="background-color: #ea4335; color: white; border: none; padding: 2px 8px; border-radius: 5px; cursor: pointer; font-size: 11px;">حذف ❌</button>
+                    </div>
+                `;
+            });
+
+            let textSummary = `مرحباً سوبرماركت البركة، أود شراء:\n`;
+            userCart.forEach(item => { textSummary += `- ${item.name} (الكمية: ${item.quantity})\n`; });
+            textSummary += `الإجمالي الصافي: ${total} ريال.`;
+            const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(textSummary)}`;
+
+            cartHtml += `
+                <hr style="margin:5px 0; border:0; border-top:1px solid #ddd;">
+                <div style="font-weight: bold; margin-bottom: 8px; color: #1e3c72; font-size:14px;">💰 الإجمالي الصافي: ${total} ريال</div>
+                <a href="${whatsappUrl}" target="_blank" style="background-color: #25D366; display: block; text-align: center; color: white; padding: 10px; border-radius: 20px; text-decoration: none; font-size: 14px; font-weight: bold;">
+                    🚀 تأكيد وإرسال الفاتورة عبر الواتساب
+                </a>
+            </div>`;
+
+            appendHtmlMessage(cartHtml, 'bot');
+        }
+
+        // --- محرك الاستجابة الذكي المباشر والمطور لتفكيك الجمل ---
+        function getAIResponse(userMessage) {
+            const messageLower = userMessage.toLowerCase().trim();
+
+            if (messageLower.includes("دوام") || messageLower.includes("وقت") || messageLower.includes("تفتحوا") || messageLower.includes("مواعيد")) {
+                appendMessage(`أوقات العمل في سوبرماركت البركة الذكي هي: ${businessData.hours}`, 'bot');
+                return;
+            }
+
+            if (messageLower.includes("سلة") || messageLower.includes("حساب") || messageLower.includes("فاتورة") || messageLower.includes("الميزانية")) {
+                showCartSummary();
+                return;
+            }
+
+            let foundItems = [];
+            businessData.items.forEach(item => {
+                if (messageLower.includes(item.name.toLowerCase())) {
+                    foundItems.push(item);
+                }
+            });
+
+            if (foundItems.length > 0) {
+                appendMessage("📋 إليك المنتجات والأسعار التي عثرت عليها في طلبك المدمج:", 'bot');
+                foundItems.forEach(item => {
+                    const responseHtml = `
+                        <div style="background-color: #ffffff; padding: 12px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-top: 8px; border-right: 4px solid #2a5298;">
+                            <strong>✨ ${item.name}</strong><br>
+                            💰 السعر: ${item.price} ريال يمني<br>
+                            💡 الوصف: ${item.extraInfo}<br>
+                            <button onclick="addToCart(${item.id})" style="background-color: #2a5298; color: white; border: none; padding: 6px 12px; border-radius: 15px; cursor: pointer; font-size: 12px; font-weight: bold; margin-top: 8px;">
+                                 إضافة إلى السلة 🛒
+                            </button>
+                        </div>
+                    `;
+                    appendHtmlMessage(responseHtml, 'bot');
+                });
+                return;
+            }
+
+            appendMessage(`تلقيت طلبك بخصوص "${userMessage}". لم أجد منتجاً مطابقاً تماماً في القائمة الحالية، سيقوم المشرف بالتواصل معك، أو يمكنك كتابة "المواعيد" للتأكد!`, 'bot');
         }
     </script>
-    
-    <!-- استدعاء ملف الجافا سكريبت الذكي المتواجد بجانبه -->
-    <script src="app.js"></script>
 </body>
 </html>
