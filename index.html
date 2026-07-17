@@ -43,7 +43,7 @@
     <div class="chat-header">
         <div class="bot-avatar">🤖</div>
         <div class="status-info">
-            <h2 id="botName">المساعد الذكي</h2>
+            <h2 id="botName">سوبرماركت البركة الذكي</h2>
             <div style="display: flex; align-items: center;">
                 <span class="status-dot"></span>
                 <span class="status-text">متصل الآن</span>
@@ -54,7 +54,7 @@
 
     <div class="chat-container" id="chatContainer">
         <div class="message bot" id="welcomeMessage">
-            مرحباً بك! أنا مساعدك الافتراضي الذكي، كيف يمكنني مساعدتك اليوم؟ يمكنك التحدث إليّ صوتياً بالضغط على المايكروفون ميكروفون 🎙️
+            مرحباً بك في سوبرماركت البركة! اكتب أسماء المواد الغذائية أو الطلبات التي تحتاجها لتجهيز طلبيتك وتوصيلها فوراً، أو اضغط على المايكروفون للتحدث صوتياً 🎙️
         </div>
     </div>
 
@@ -72,11 +72,11 @@
         let recognition;
         let isRecording = false;
 
-        // إعداد هندسة المساعد الصوتي (تلقائي داخل المتصفح وبدون سيرفرات)
+        // إعداد هندسة المساعد الصوتي تلقائياً
         if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             recognition = new SpeechRecognition();
-            recognition.lang = 'ar-YE'; // دعم اللهجة واللغة العربية
+            recognition.lang = 'ar-YE'; // دعم اللهجة العربية اليمنية والمحيطة بها
             recognition.interimResults = false;
             recognition.maxAlternatives = 1;
 
@@ -95,7 +95,7 @@
             recognition.onerror = () => { stopRecording(); };
             recognition.onend = () => { stopRecording(); };
         } else {
-            voiceBtn.style.display = 'none'; // إخفاء الزر إذا كان المتصفح قديماً جداً
+            voiceBtn.style.display = 'none'; 
         }
 
         function toggleVoiceRecognition() {
@@ -129,16 +129,20 @@
             chatContainer.scrollTop = chatContainer.scrollHeight;
         }
 
-        function handleKeyPress(event) { if (event.key === 'Enter') sendMessage(); }
+        function handleKeyPress(event) { 
+            if (event.key === 'Enter') sendMessage(); 
+        }
 
+        // دالة الإرسال المصلحة والمباشرة لتفعيل الرد التلقائي
         function sendMessage() {
             const text = userInput.value.trim();
             if (text === '') return;
+
             appendMessage(text, 'user');
             userInput.value = '';
-            if (typeof getAIResponse === 'function') {
-                setTimeout(() => { getAIResponse(text); }, 400);
-            }
+
+            // استدعاء مباشر وفوري بدون شروط لتجنب الصمت
+            getAIResponse(text);
         }
 
         // تحديث إجمالي السلة في الهيدر أمام الزبون
@@ -146,6 +150,8 @@
             document.getElementById('cartSummary').innerText = `السلة: ${totalPrice} ريال`;
         }
     </script>
+    
+    <!-- استدعاء ملف الجافا سكريبت الذكي المتواجد بجانبه -->
     <script src="app.js"></script>
 </body>
 </html>
